@@ -1,0 +1,15 @@
+[package]
+name = "db"
+version = "0.1.0"
+edition = "2024"
+description = "The People table: Rust replacement of the KMP `db` module (SQLDelight)."
+
+# Native builds compile SQLite in (`bundled`). In the browser rusqlite uses sqlite-wasm-rs,
+# its default there; `bundled` would switch it back to libsqlite3-sys, which has no wasm build.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+rusqlite = { workspace = true, features = ["bundled"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+rusqlite = { workspace = true }
+# Lets SQLite read the clock and random numbers through the browser.
+sqlite-wasm-rs = { version = "0.6.3", default-features = false, features = ["wasm-bindgen"] }

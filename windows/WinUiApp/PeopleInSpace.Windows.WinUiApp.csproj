@@ -15,7 +15,14 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.6.5" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.2957" PrivateAssets="all" />
-    <!-- Compiles the package's generated Interop.cs (contentFiles) and ships kn_peopleinspace_kotlin.dll. -->
-    <PackageReference Include="PeopleInSpace.Kotlin" Version="$(PeopleInSpaceKotlinVersion)" />
+  </ItemGroup>
+
+  <!-- The shared Rust code: RustCore/peopleinspace.cs (C# bindings, compiled with the app) and
+       RustCore/peopleinspace.dll, both written by ffi/build.sh windows. -->
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="RustCore\peopleinspace.dll" Link="peopleinspace.dll" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

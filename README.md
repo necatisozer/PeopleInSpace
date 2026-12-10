@@ -1,30 +1,57 @@
 # PeopleInSpace
 
+> **What If... Kotlin Multiplatform disappeared overnight?**
+>
+> This is a thought experiment in the spirit of Marvel's *What If...?*: a fork of
+> [joreilly/PeopleInSpace](https://github.com/joreilly/PeopleInSpace), one of the best known
+> KMP samples, migrated as if KMP and Compose Multiplatform had been shut down today and the
+> team still wanted to share logic across platforms. KMP is not going anywhere; this branch only
+> asks what the exit would cost.
+>
+> The rules of the experiment:
+> * a one-to-one replacement: same modules, same features, no platform dropped (Linux included);
+> * only the code-sharing layer (KMP, Compose Multiplatform) is replaced. Kotlin stays where it is
+>   a single-platform language: the Android and Wear OS apps, the Ktor backend and the MCP server;
+> * shared logic moves to Rust and reaches every client through UniFFI (Kotlin, Swift, C#) or
+>   wasm-bindgen (web); Compose Desktop becomes egui and Compose for Web becomes HTML/TypeScript.
+>
+> | Before (KMP/CMP) | After (this fork) |
+> | --- | --- |
+> | `common` KMP module (Ktor, Koin, coroutines) | `common` Rust crate (tokio, platform HTTP transports) |
+> | `db` SQLDelight module | `db` Rust crate (rusqlite, sqlite-wasm-rs on the web) |
+> | `ios-export` XCFramework via Kotlin/Native | `ffi` Rust crate + `ffi/build.sh` (XCFramework, Android `.so`, JVM natives, Windows DLL) |
+> | Compose Desktop | `desktop` (Rust, egui) |
+> | Compose for Web (Wasm) | `web` (Rust Wasm + TypeScript) |
+> | Kotlin/Native NuGet package for WinUI | C# bindings from `uniffi-bindgen-cs` |
+
 ![kotlin-version](https://img.shields.io/badge/kotlin-2.4.0-blue?logo=kotlin)
 
-**Kotlin Multiplatform** project with SwiftUI, Jetpack Compose, Compose for Wear OS, Compose for Desktop and Compose for Web clients along with Ktor backend. Currently running on
+Project whose shared logic is written in **Rust** (exported through [UniFFI](https://github.com/mozilla/uniffi-rs)) with SwiftUI, Jetpack Compose, Compose for Wear OS, egui desktop, web and WinUI clients along with Ktor backend. It was a Kotlin Multiplatform project; the shared code was replaced one-to-one, keeping every client and feature. Currently running on
 * Android (Jetpack Compose)
 * Android App Widget (Compose based Glance API - contributed by https://github.com/yschimke)
 * Wear OS (Compose for Wear OS - primarily developed by https://github.com/yschimke)  
 * iOS (SwiftUI)
-* Desktop (Compose for Desktop)
-* Web (Compose for Web - Wasm based)
+* Desktop: macOS, Linux and Windows (Rust + egui)
+* Web (HTML/TypeScript, shared code compiled to Wasm)
 * Windows (WinUI 3)
-* JVM (small Ktor back end service + `Main.kt` in `common` module)
-* MCP server (using same shared KMP code)
+* JVM (small Ktor back end service + `Main.kt` in `common-jvm` module)
+* MCP server (using the same shared code)
 
 The people data comes from [The Space Devs API](https://thespacedevs.com/llapi) (names, bios and images of the people
 currently in space) and the position of the International Space Station from the
 [Where the ISS at? API](https://wheretheiss.at/w/developer), both served through this
 project's own small Ktor backend (see `backend` module below).
 
-The project is included as sample in the official [Kotlin Multiplatform docs](https://kotlinlang.org/docs/multiplatform-samples.html) and also the [Google Dev Library](https://devlibrary.withgoogle.com/products/android)
+The original project is included as sample in the official [Kotlin Multiplatform docs](https://kotlinlang.org/docs/multiplatform-samples.html) and also the [Google Dev Library](https://devlibrary.withgoogle.com/products/android)
 
 ### Architecture
 
-All of the clients are thin UI layers over the same `common` module: the shared view models expose
-`StateFlow`s of UI state, backed by a single repository that treats the local SQLDelight database as
-the source of truth and refreshes it from the network.
+All of the clients are thin UI layers over the same `common` Rust crate: a single repository that
+treats the local SQLite database (`db` crate) as the source of truth, refreshes it from the network
+and hands every client the same UI states (`PersonListUiState`, `IssPositionUiState`). Each platform
+supplies only the HTTP transport (OkHttp, URLSession, HttpClient, fetch, reqwest); headers,
+deadlines, retries and JSON decoding are shared. `ffi` builds the one native library that
+Kotlin, Swift and C# load, and generates their bindings.
 
 ```mermaid
 flowchart TB
@@ -32,29 +59,28 @@ flowchart TB
         direction LR
         android["<b>app</b><br/>Android · Jetpack Compose<br/>+ Glance / Remote Compose widgets"]
         wear["<b>wearApp</b><br/>Wear OS · Compose + Tile"]
-        ios["<b>PeopleInSpaceSwiftUI</b><br/>iOS · SwiftUI (Swift Export)"]
-        desktop["<b>compose-desktop</b><br/>JVM · Compose for Desktop"]
-        web["<b>compose-web</b><br/>Kotlin/Wasm · Compose"]
+        ios["<b>PeopleInSpaceSwiftUI</b><br/>iOS · SwiftUI"]
+        desktop["<b>desktop</b><br/>macOS · Linux · Windows · egui"]
+        web["<b>web</b><br/>HTML/TypeScript + Wasm"]
         winui["<b>windows/WinUiApp</b><br/>.NET · WinUI 3"]
         mcp["<b>mcp-server</b><br/>JVM · Kotlin MCP SDK"]
     end
 
-    subgraph common["common (Kotlin Multiplatform)"]
-        direction TB
-        cmpui["Compose Multiplatform UI<br/><i>PersonList / ISSPosition / ISSMapView</i><br/>(expect/actual map per platform)"]
-        vm["View models<br/><i>PersonListViewModel · ISSPositionViewModel</i><br/>StateFlow&lt;UiState&gt;"]
-        winclient["PeopleInSpaceClient<br/><i>mingwX64, exported via NuGet</i><br/>(no Koin / AndroidX)"]
-        repo["<b>PeopleInSpaceRepository</b><br/>offline-first: DB is source of truth,<br/>ISS position polled every 10s"]
-        db[("SQLDelight<br/>PeopleInSpaceDatabase")]
-        api["Ktor client APIs<br/><i>PeopleInSpaceApi · AstroviewerApi</i>"]
-        koin{{"Koin DI<br/>(annotations + compiler plugin)"}}
+    subgraph bindings["Bindings (ffi, UniFFI / wasm-bindgen)"]
+        direction LR
+        kotlin["<b>common-kotlin</b> + common-android / common-jvm<br/>Kotlin · Flow wrappers · Koin"]
+        swift["Swift<br/>XCFramework"]
+        csharp["C#<br/>peopleinspace.dll"]
+        wasm["Wasm<br/>web crate"]
+    end
 
-        cmpui --> vm
-        vm --> repo
-        winclient --> repo
+    subgraph common["common (Rust)"]
+        direction TB
+        repo["<b>PeopleInSpaceRepository</b><br/>offline-first: DB is source of truth,<br/>ISS position polled every 10s"]
+        db[("db crate<br/>SQLite")]
+        api["API clients<br/><i>PeopleInSpaceApi · AstroviewerApi</i><br/>retries · deadlines · JSON"]
         repo --> db
         repo --> api
-        koin -.-> repo
     end
 
     subgraph remote["Remote"]
@@ -65,13 +91,17 @@ flowchart TB
         astroviewer["astroviewer.net<br/><i>predicted ISS orbit</i>"]
     end
 
-    android --> cmpui
-    wear --> repo
-    ios --> cmpui
-    desktop --> cmpui
-    web --> cmpui
-    winui --> winclient
-    mcp --> repo
+    android --> kotlin
+    wear --> kotlin
+    mcp --> kotlin
+    ios --> swift
+    winui --> csharp
+    web --> wasm
+    desktop --> repo
+    kotlin --> repo
+    swift --> repo
+    csharp --> repo
+    wasm --> repo
 
     api --> backend
     api --> wheretheiss
@@ -83,48 +113,51 @@ flowchart TB
     classDef data fill:#e8f5e9,stroke:#2e7d32,color:#0d1b2a
     classDef service fill:#fff3e0,stroke:#ef6c00,color:#0d1b2a
     class android,wear,ios,desktop,web,winui,mcp client
-    class cmpui,vm,winclient,koin shared
+    class kotlin,swift,csharp,wasm shared
     class repo,db,api data
     class backend,spacedevs,wheretheiss,astroviewer service
 ```
 
 Notes on a few of the edges above:
 
-* The Wear OS client and the MCP server talk to the repository directly (Wear has its own
-  Wear-specific view models, the MCP server just reads the people list).
-* The Windows client goes through `PeopleInSpaceClient`, a self-contained `mingwX64` entry point that
-  owns its own Ktor engine, SQLite driver and coroutine scope rather than using Koin.
+* The desktop app is Rust itself, so it uses `common` directly with no bindings.
+* The Wear OS client and the MCP server use the same Kotlin repository wrapper as the Android app
+  (Wear has its own Wear-specific view models, the MCP server just reads the people list).
 * Only the people list goes through this project's own Ktor backend; the ISS position and predicted
-  orbit are fetched from their services directly by the shared Ktor client code.
+  orbit are fetched from their services directly by the shared code.
 
 ### Module overview
 
 | Module | Description |
 |---|---|
-| `common` | Shared KMP code (Ktor, SQLDelight, Koin, view models), shared Compose Multiplatform UI, and the Windows NuGet API |
+| `common` | Shared Rust code: repository, API clients, UI states (was the KMP `common` module) |
+| `db` | SQLite `People` table (was the SQLDelight `db` module) |
+| `ffi` | Builds `common` into the native library for Kotlin, Swift and C#, and generates their bindings (`ffi/build.sh`) |
+| `common-kotlin`, `common-android`, `common-jvm` | Kotlin side of the shared code: bindings, OkHttp transport, Flow wrappers, Koin; Android view models and map; JVM natives |
 | `app` | Android client (Jetpack Compose), including Glance app widget |
 | `wearApp` | Wear OS client (Compose for Wear OS) |
 | `PeopleInSpaceSwiftUI` | iOS client (SwiftUI) |
-| `compose-desktop` | Desktop client (Compose for Desktop) |
-| `compose-web` | Web client (Compose for Web, Kotlin/Wasm) |
+| `desktop` | Desktop client for macOS, Linux and Windows (Rust, egui) |
+| `web` | Web client (HTML/TypeScript, shared code compiled to Wasm) |
 | `windows/WinUiApp` | Windows client (WinUI 3) |
 | `backend` | Ktor server providing the people/ISS data (deployable to Google App Engine) |
-| `mcp-server` | Model Context Protocol server exposing the shared KMP code |
+| `mcp-server` | Model Context Protocol server exposing the shared code |
 
 ### Building and running
 
-Requirements: JDK 17, a recent version of Android Studio (for the Android/Wear clients) and Xcode (for the iOS client).
+Requirements: Rust (with `cargo-ndk` for Android), JDK 17, a recent version of Android Studio (for the Android/Wear clients) and Xcode (for the iOS client).
+Build the shared library and bindings first: `ffi/build.sh` (or `ffi/build.sh android|apple|jvm|windows`).
 
 * **Android**: run the `app` configuration from Android Studio (or `./gradlew :app:installDebug`)
 * **Wear OS**: run the `wearApp` configuration from Android Studio (or `./gradlew :wearApp:installDebug`)
 * **iOS**: open `PeopleInSpaceSwiftUI` in Xcode and run from there
-* **Desktop**: `./gradlew :compose-desktop:run`
-* **Web (Wasm)**: `./gradlew :compose-web:wasmJsBrowserDevelopmentRun`
+* **Desktop**: `cargo run -p peopleinspace-desktop`
+* **Web (Wasm)**: `web/build.sh`, then serve `web/www` (e.g. `python3 -m http.server -d web/www`)
 * **Windows (.NET)**: see the [WinUI 3 client guide](windows/README.md) for prerequisites and build, test, and run instructions.
 
 * **Backend**: `./gradlew :backend:run` (or run `Server.kt` directly from Android Studio). After doing that you should then for example be able to open `http://localhost:9090/astros_local.json` in a browser.
 
-Tests can be run with `./gradlew :common:jvmTest`, and there's also a [Maestro](https://maestro.mobile.dev/) UI test
+Tests can be run with `cargo test -p common -p db -p peopleinspace-desktop`, and there's also a [Maestro](https://maestro.mobile.dev/) UI test
 flow shared by the Android and iOS clients, run by CI on an emulator and a simulator
 (`maestro test -e APP_ID=dev.johnoreilly.peopleinspace maestro/PeopleInSpace.flow`).
 
@@ -139,14 +172,14 @@ gcloud app deploy backend/build/libs/backend-all.jar --appyaml=backend/src/jvmMa
 
 ### Screenshots 
 
-**iOS (SwiftUI + CMP)**
+**iOS (SwiftUI)**
 <br/>
 <img width="738" height="502" alt="Screenshot 2025-08-10 at 22 15 21" src="https://github.com/user-attachments/assets/2befb5b7-7308-409b-b83e-cc510fe72e41" />
 
 
 
 
-**Android (Jetpack Compose + CMP)**
+**Android (Jetpack Compose)**
 <br/>
 
 <img width="719" height="496" alt="Screenshot 2025-08-10 at 22 15 29" src="https://github.com/user-attachments/assets/4d97e95c-be6e-4913-a1a1-369bd7af5d7f" />
@@ -160,22 +193,22 @@ gcloud app deploy backend/build/libs/backend-all.jar --appyaml=backend/src/jvmMa
 <img width="250" alt="Wear OS ISS position map" src="screenshots/wear_iss_map.png">
 
 
-**Compose for Desktop**
+**Desktop (egui)**
 <br/>
-<img width="1134" height="881" alt="Screenshot 2025-08-10 at 22 51 15" src="https://github.com/user-attachments/assets/a1daab34-78b4-46b0-adbd-7841881843ed" />
+<img width="1000" alt="Desktop client" src="screenshots-rust/desktop-list.png" />
 
 
 
-**Compose for Web (Wasm based)**
+**Web (Wasm)**
 <br/>
-<img width="1352" height="1010" alt="Screenshot 2025-08-10 at 22 58 45" src="https://github.com/user-attachments/assets/9fcf9fe8-7705-4268-aa2f-ec279ed2f2d9" />
+<img width="800" alt="Web client" src="screenshots-rust/web-details.jpg" />
 
 
 
 **MCP**
 
 The `mcp-server` module uses the [Kotlin MCP SDK](https://github.com/modelcontextprotocol/kotlin-sdk) to expose an MCP tools endpoint (returning list of people in space) that
-can for example be plugged in to Claude Desktop as shown below.  That module uses same KMP shared code (that uses for example Ktor, SQLDelight and Koin)
+can for example be plugged in to Claude Desktop as shown below.  That module uses the same shared Rust code, through the Kotlin bindings and Koin
 
 ![Gry_C3FXkAAxVvN](https://github.com/user-attachments/assets/74c210b9-9a0a-4de8-8845-81380f11e4a5)
 

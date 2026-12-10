@@ -1,0 +1,20 @@
+[package]
+name = "ffi"
+version = "0.1.0"
+edition = "2024"
+description = "Exports `common` to Swift, Kotlin and C# through UniFFI. Replaces the KMP `ios-export` module, which exported `common` to Swift only."
+
+[lib]
+# One library for every non-Rust platform: libpeopleinspace.a (iOS, macOS),
+# libpeopleinspace.so (Android, Linux JVM), libpeopleinspace.dylib (macOS JVM),
+# peopleinspace.dll (Windows).
+name = "peopleinspace"
+crate-type = ["lib", "staticlib", "cdylib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "uniffi-bindgen.rs"
+
+[dependencies]
+common = { path = "../common", features = ["ffi"] }
+uniffi = { workspace = true, features = ["cli"] }

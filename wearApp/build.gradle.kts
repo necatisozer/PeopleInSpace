@@ -105,7 +105,10 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.tracing)
 
-    implementation(projects.common)
+    implementation(projects.commonAndroid)
+    // Came transitively from :common before; the app uses them directly.
+    implementation(libs.kermit)
+    implementation(libs.ktor.client.android)
 }
 
 // Only debug unit tests run (ui-test-manifest, which provides createComposeRule()'s

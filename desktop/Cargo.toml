@@ -1,0 +1,16 @@
+[package]
+name = "peopleinspace-desktop"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+async-trait.workspace = true
+common = { version = "0.1.0", path = "../common" }
+eframe = "0.38.0"
+egui_extras = { version = "0.38.0", features = ["all_loaders"] }
+futures.workspace = true
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
+reqwest = "0.13.5"
+
+[dev-dependencies]
+egui_kittest = "0.38.0"
