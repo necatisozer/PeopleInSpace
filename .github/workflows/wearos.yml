@@ -29,6 +29,15 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      - uses: ./.github/actions/rust-setup
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android
+          tools: cargo-ndk
+
+      # The shared Rust code for every Android ABI, plus its Kotlin bindings.
+      - name: Build shared Rust library
+        run: ffi/build.sh android
+
       - name: Build Wear app
         run: ./gradlew :wearApp:assembleDebug
 

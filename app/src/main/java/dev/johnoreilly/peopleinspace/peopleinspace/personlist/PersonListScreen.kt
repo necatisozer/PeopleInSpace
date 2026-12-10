@@ -48,7 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import dev.johnoreilly.common.remote.Assignment
-import dev.johnoreilly.common.viewmodel.PersonListUiState
+import uniffi.peopleinspace.PersonListUiState
 import dev.johnoreilly.common.viewmodel.PersonListViewModel
 import dev.johnoreilly.peopleinspace.R
 import dev.johnoreilly.peopleinspace.ui.PersonProvider

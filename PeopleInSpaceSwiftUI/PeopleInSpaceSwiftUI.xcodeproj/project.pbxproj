@@ -13,9 +13,10 @@
 		1A3AB67E2A2289B700296F07 /* ISSPositionScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A3AB5DF2A22247A00296F07 /* ISSPositionScreen.swift */; };
 		2152FB042600AC8F00CF470E /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2152FB032600AC8F00CF470E /* iOSApp.swift */; };
 		7555FF83242A565900829871 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7555FF82242A565900829871 /* ContentView.swift */; };
-		A1B2C3D4E5F6071829304151 /* Observing.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6071829304152 /* Observing.swift */; };
-		DB4B5B522C302841009CBB43 /* NativeViewFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB4B5B512C302841009CBB43 /* NativeViewFactory.swift */; };
+		A1B2C3D4E5F6071829304151 /* CoreBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6071829304152 /* CoreBridge.swift */; };
 		DB4B5B542C3028B5009CBB43 /* NativeISSMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB4B5B532C3028B5009CBB43 /* NativeISSMapView.swift */; };
+		B0C0DE000000000000000011 /* PeopleInSpaceCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0C0DE000000000000000001 /* PeopleInSpaceCore.swift */; };
+		B0C0DE000000000000000012 /* PeopleInSpaceCore.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = B0C0DE000000000000000002 /* PeopleInSpaceCore.xcframework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -61,10 +62,11 @@
 		2152FB032600AC8F00CF470E /* iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSApp.swift; sourceTree = "<group>"; };
 		7555FF7B242A565900829871 /* PeopleInSpaceSwiftUI.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PeopleInSpaceSwiftUI.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7555FF82242A565900829871 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		A1B2C3D4E5F6071829304152 /* Observing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Observing.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6071829304152 /* CoreBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreBridge.swift; sourceTree = "<group>"; };
 		7555FF8C242A565B00829871 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		DB4B5B512C302841009CBB43 /* NativeViewFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeViewFactory.swift; sourceTree = "<group>"; };
 		DB4B5B532C3028B5009CBB43 /* NativeISSMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeISSMapView.swift; sourceTree = "<group>"; };
+		B0C0DE000000000000000001 /* PeopleInSpaceCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeopleInSpaceCore.swift; sourceTree = "<group>"; };
+		B0C0DE000000000000000002 /* PeopleInSpaceCore.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = PeopleInSpaceCore.xcframework; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -79,6 +81,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B0C0DE000000000000000012 /* PeopleInSpaceCore.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -99,7 +102,17 @@
 				7555FF7D242A565900829871 /* PeopleInSpaceSwiftUI */,
 				7555FF7C242A565900829871 /* Products */,
 				7555FFB0242A642200829871 /* Frameworks */,
+				B0C0DE000000000000000003 /* RustCore */,
 			);
+			sourceTree = "<group>";
+		};
+		B0C0DE000000000000000003 /* RustCore */ = {
+			isa = PBXGroup;
+			children = (
+				B0C0DE000000000000000001 /* PeopleInSpaceCore.swift */,
+				B0C0DE000000000000000002 /* PeopleInSpaceCore.xcframework */,
+			);
+			path = RustCore;
 			sourceTree = "<group>";
 		};
 		7555FF7C242A565900829871 /* Products */ = {
@@ -116,12 +129,11 @@
 			children = (
 				058557BA273AAA24004C7B11 /* Assets.xcassets */,
 				7555FF82242A565900829871 /* ContentView.swift */,
-				A1B2C3D4E5F6071829304152 /* Observing.swift */,
+				A1B2C3D4E5F6071829304152 /* CoreBridge.swift */,
 				7555FF8C242A565B00829871 /* Info.plist */,
 				2152FB032600AC8F00CF470E /* iOSApp.swift */,
 				058557D7273AAEEB004C7B11 /* Preview Content */,
 				1A3AB5DF2A22247A00296F07 /* ISSPositionScreen.swift */,
-				DB4B5B512C302841009CBB43 /* NativeViewFactory.swift */,
 				DB4B5B532C3028B5009CBB43 /* NativeISSMapView.swift */,
 			);
 			path = PeopleInSpaceSwiftUI;
@@ -143,7 +155,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 1A3AB6742A2283BE00296F07 /* Build configuration list for PBXNativeTarget "PeopleInSpaceMac" */;
 			buildPhases = (
-				1A3AB6772A22850300296F07 /* ShellScript */,
 				1A3AB6642A2283BD00296F07 /* Sources */,
 				1A3AB6652A2283BD00296F07 /* Frameworks */,
 				1A3AB6662A2283BD00296F07 /* Resources */,
@@ -163,7 +174,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 7555FFA5242A565B00829871 /* Build configuration list for PBXNativeTarget "PeopleInSpaceSwiftUI" */;
 			buildPhases = (
-				7555FFB5242A651A00829871 /* ShellScript */,
 				7555FF77242A565900829871 /* Sources */,
 				7555FF78242A565900829871 /* Frameworks */,
 				7555FF79242A565900829871 /* Resources */,
@@ -240,42 +250,6 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
-/* Begin PBXShellScriptBuildPhase section */
-		1A3AB6772A22850300296F07 /* ShellScript */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew :ios-export:embedSwiftExportForXcode";
-		};
-		7555FFB5242A651A00829871 /* ShellScript */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew :ios-export:embedSwiftExportForXcode";
-		};
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		1A3AB6642A2283BD00296F07 /* Sources */ = {
@@ -291,9 +265,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				2152FB042600AC8F00CF470E /* iOSApp.swift in Sources */,
-				DB4B5B522C302841009CBB43 /* NativeViewFactory.swift in Sources */,
+				B0C0DE000000000000000011 /* PeopleInSpaceCore.swift in Sources */,
 				7555FF83242A565900829871 /* ContentView.swift in Sources */,
-				A1B2C3D4E5F6071829304151 /* Observing.swift in Sources */,
+				A1B2C3D4E5F6071829304151 /* CoreBridge.swift in Sources */,
 				DB4B5B542C3028B5009CBB43 /* NativeISSMapView.swift in Sources */,
 				1A3AB5E02A22247A00296F07 /* ISSPositionScreen.swift in Sources */,
 			);
@@ -500,10 +474,6 @@
 				DEVELOPMENT_ASSET_PATHS = "\"PeopleInSpaceSwiftUI/Preview Content\"";
 				DEVELOPMENT_TEAM = NT77748GS8;
 				ENABLE_PREVIEWS = YES;
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(SRCROOT)/../common/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
-				);
 				INFOPLIST_FILE = PeopleInSpaceSwiftUI/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -511,10 +481,6 @@
 					"@executable_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.3;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					"-lsqlite3",
-				);
 				PRODUCT_BUNDLE_IDENTIFIER = dev.johnoreilly.peopleinspace;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -534,10 +500,6 @@
 				DEVELOPMENT_ASSET_PATHS = "\"PeopleInSpaceSwiftUI/Preview Content\"";
 				DEVELOPMENT_TEAM = NT77748GS8;
 				ENABLE_PREVIEWS = YES;
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(SRCROOT)/../common/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
-				);
 				INFOPLIST_FILE = PeopleInSpaceSwiftUI/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -545,10 +507,6 @@
 					"@executable_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 13.3;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					"-lsqlite3",
-				);
 				PRODUCT_BUNDLE_IDENTIFIER = dev.johnoreilly.peopleinspace;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

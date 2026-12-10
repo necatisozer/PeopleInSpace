@@ -390,3 +390,13 @@ fabric.properties
 
 # .nfs files are created when an open file is removed but is still being accessed
 .nfs*
+
+# Rust build output
+/target
+
+# Built by ffi/build.sh from the Rust `common` crate; not committed.
+/common-android/src/main/jniLibs/
+/common-kotlin/src/main/kotlin/uniffi/
+/common-jvm/src/main/resources/
+/PeopleInSpaceSwiftUI/RustCore/
+/windows/WinUiApp/RustCore/

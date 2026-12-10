@@ -11,32 +11,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-and-publish:
+  build-and-deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-
-      - name: set up JDK 17
-        uses: actions/setup-java@v6
+      - uses: ./.github/actions/rust-setup
         with:
-          distribution: 'zulu'
-          java-version: 17
+          targets: wasm32-unknown-unknown
+          tools: wasm-bindgen-cli@0.2.130
+      # llvm-ar indexes the wasm SQLite archive (web/build.sh uses it).
+      - run: rustup component add llvm-tools
+      - uses: oven-sh/setup-bun@v2
 
-      - uses: gradle/actions/setup-gradle@v6
-
+      # `common` compiled to wasm + its JS bindings, and the page from app.ts.
       - name: Build web app
-        run: ./gradlew :compose-web:wasmJsBrowserDistribution
-
-      - name: Fix absolute sql-wasm.wasm path for project-page subpath
-        # @cashapp/sqldelight-sqljs-worker bundles sql.js with a hardcoded
-        # locateFile: file => "/sql-wasm.wasm", which 404s once the site is
-        # served from a subpath like /PeopleInSpace/ instead of the domain root.
-        run: sed -i 's#"/sql-wasm.wasm"#"sql-wasm.wasm"#g' compose-web/build/dist/wasmJs/productionExecutable/*.js
+        run: web/build.sh
 
       - name: Deploy to GitHub Pages
         uses: JamesIves/github-pages-deploy-action@v4.9.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           branch: gh-pages
-          folder: compose-web/build/dist/wasmJs/productionExecutable
+          folder: web/www
