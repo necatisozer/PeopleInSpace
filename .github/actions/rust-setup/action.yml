@@ -1,0 +1,26 @@
+name: Set up Rust
+description: Rust toolchain, the extra targets a job needs, and cargo-installed tools.
+inputs:
+  targets:
+    description: Comma-separated rustup targets to add.
+    required: false
+    default: ""
+  tools:
+    description: '`cargo install` arguments, one tool per line (e.g. "cargo-ndk" or "name --git URL --tag T").'
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: dtolnay/rust-toolchain@stable
+      with:
+        targets: ${{ inputs.targets }}
+    - uses: Swatinem/rust-cache@v2
+    - name: Install cargo tools
+      if: inputs.tools != ''
+      shell: bash
+      run: |
+        while IFS= read -r tool; do
+          # Unquoted on purpose: a line may carry extra arguments (--git, --tag).
+          [ -n "$tool" ] && cargo install --locked $tool
+        done <<< "${{ inputs.tools }}"

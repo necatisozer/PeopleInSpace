@@ -2,7 +2,7 @@ package dev.johnoreilly.peopleinspace
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import dev.johnoreilly.common.viewmodel.PersonListUiState
+import uniffi.peopleinspace.PersonListUiState
 import dev.johnoreilly.peopleinspace.personlist.PersonListScreen
 import dev.johnoreilly.peopleinspace.personlist.PersonListTag
 import org.junit.Rule

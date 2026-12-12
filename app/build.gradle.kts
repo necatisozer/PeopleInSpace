@@ -111,7 +111,10 @@ dependencies {
     }
 
 
-    implementation(projects.common)
+    implementation(projects.commonAndroid)
+    // Came transitively from :common before; the app uses them directly.
+    implementation(libs.kermit)
+    implementation(libs.ktor.client.android)
 }
 
 

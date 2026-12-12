@@ -1,0 +1,16 @@
+[package]
+name = "peopleinspace-web"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+async-trait.workspace = true
+common = { version = "0.1.0", path = "../common" }
+js-sys = "0.3.107"
+serde-wasm-bindgen = "0.6.5"
+wasm-bindgen = "=0.2.130"
+wasm-bindgen-futures = "0.4.80"
+web-sys = { version = "0.3.107", features = ["Window", "Request", "RequestInit", "Headers", "Response", "AbortSignal"] }
+
+[lib]
+crate-type = ["cdylib"]

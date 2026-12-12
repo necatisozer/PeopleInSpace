@@ -1,53 +1,49 @@
-@file:OptIn(ExperimentalKotlinGradlePluginApi::class)
-
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-
 plugins {
-    kotlin("multiplatform")
+    alias(libs.plugins.kotlinJvm)
     kotlin("plugin.serialization")
     alias(libs.plugins.shadowPlugin)
+    application
 }
 
 kotlin {
-    jvm() {
-        compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
-        }
-        binaries {
-            executable {
-                mainClass.set("ServerKt")
-            }
-        }
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
     }
+}
 
-    sourceSets {
-        jvmMain.dependencies {
-            implementation(libs.kotlinx.coroutines)
-            implementation(libs.kotlinx.serialization.core)
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
 
-            implementation("io.ktor:ktor-server-core:3.6.1")
-            implementation("io.ktor:ktor-server-netty:3.6.1")
-            implementation("io.ktor:ktor-server-cors:3.6.1")
-            implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.1")
-            implementation("io.ktor:ktor-server-content-negotiation:3.6.1")
+application {
+    mainClass.set("ServerKt")
+}
 
-            implementation("io.ktor:ktor-server-swagger:3.6.1")
-            implementation("io.ktor:ktor-server-routing-openapi:3.6.1")
+dependencies {
+    implementation(libs.kotlinx.coroutines)
+    implementation(libs.kotlinx.serialization.core)
 
-            implementation("ch.qos.logback:logback-classic:1.6.6")
+    implementation("io.ktor:ktor-server-core:3.6.1")
+    implementation("io.ktor:ktor-server-netty:3.6.1")
+    implementation("io.ktor:ktor-server-cors:3.6.1")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.1")
+    implementation("io.ktor:ktor-server-content-negotiation:3.6.1")
 
-            implementation(libs.ktor.client.java)
-            implementation(libs.ktor.client.content.negotiation)
+    implementation("io.ktor:ktor-server-swagger:3.6.1")
+    implementation("io.ktor:ktor-server-routing-openapi:3.6.1")
 
-            implementation(projects.common)
-        }
+    implementation("ch.qos.logback:logback-classic:1.6.6")
 
-        jvmTest.dependencies {
-            implementation(kotlin("test"))
-            implementation(libs.kotlinx.coroutines.test)
-            implementation(libs.ktor.client.mock)
-        }
-    }
+    implementation(libs.ktor.client.java)
+    implementation(libs.ktor.client.content.negotiation)
+
+    // The live ISS position comes from the shared Rust code, as it came from :common before.
+    implementation(projects.commonJvm)
+
+    testImplementation(kotlin("test"))
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.ktor.client.mock)
 }
 
 tasks.named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJar") {
@@ -55,4 +51,3 @@ tasks.named<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shadowJ
         attributes["Main-Class"] = "ServerKt"
     }
 }
-

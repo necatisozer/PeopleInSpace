@@ -1,5 +1,4 @@
 import SwiftUI
-import Common
 
 
 struct ContentView: View {
@@ -18,9 +17,9 @@ struct ContentView: View {
 }
 
 struct PeopleListScreen: View {
-    @State var viewModel = di.personListViewModel()
+    @State var viewModel = PersonListViewModel()
 
-    @State private var selectedPerson: remote.Assignment?
+    @State private var selectedPerson: Assignment?
 
     // Which column sits on top once the split view collapses into a single
     // stack, so folding the device keeps whatever the person was looking at.
@@ -42,8 +41,7 @@ struct PeopleListScreen: View {
                     .toolbar {
                         ToolbarItem(placement: .navigationBarTrailing) {
                             Button(action: {
-                                // Refresh action
-                                viewModel = di.personListViewModel()
+                                viewModel.refresh()
                             }) {
                                 Image(systemName: "arrow.clockwise")
                             }
@@ -74,8 +72,8 @@ struct PeopleListScreen: View {
             Color(.systemGroupedBackground)
                 .edgesIgnoringSafeArea(.all)
 
-            Observing(viewModel.uiState) { playerListUIState in
-                switch playerListUIState.sealedType() {
+            Group {
+                switch viewModel.uiState {
                 case .loading:
                     VStack(spacing: 16) {
                         ProgressView()
@@ -84,19 +82,18 @@ struct PeopleListScreen: View {
                             .font(.headline)
                             .foregroundColor(.secondary)
                     }
-                case .error(let failure):
+                case .error(let message):
                     VStack(spacing: 16) {
                         Image(systemName: "exclamationmark.triangle")
                             .font(.largeTitle)
                             .foregroundColor(.orange)
-                        Text("Error: \(failure.value.message)")
+                        Text("Error: \(message)")
                             .font(.headline)
                             .foregroundColor(.primary)
                             .multilineTextAlignment(.center)
 
                         Button(action: {
-                            // Refresh action
-                            viewModel = di.personListViewModel()
+                            viewModel.refresh()
                         }) {
                             Label("Try Again", systemImage: "arrow.clockwise")
                                 .padding()
@@ -106,9 +103,9 @@ struct PeopleListScreen: View {
                         }
                     }
                     .padding()
-                case .success(let success):
+                case .success(let people, _):
                     List(selection: $selectedPerson) {
-                        ForEach(Array(success.value.result.enumerated()), id: \.element.name) { index, person in
+                        ForEach(Array(people.enumerated()), id: \.element.name) { index, person in
                             // A value-based link is what feeds the selection
                             // binding: it updates the detail column when the
                             // columns sit side by side, and pushes the detail
@@ -142,11 +139,13 @@ struct PeopleListScreen: View {
                 }
             }
         }
+        // Collects the Rust core's list state for as long as the list is on screen.
+        .task { await viewModel.observe() }
     }
 }
 
 struct PersonView: View {
-    let person: remote.Assignment
+    let person: Assignment
 
     var body: some View {
         HStack(spacing: 16) {
@@ -206,7 +205,7 @@ struct PersonView: View {
 
 
 struct PersonDetailsScreen: View {
-    let person: remote.Assignment
+    let person: Assignment
 
     var body: some View {
         // Compose share text once for use in toolbar

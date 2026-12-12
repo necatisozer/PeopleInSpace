@@ -1,0 +1,26 @@
+# Rust replacement of the Kotlin Multiplatform modules. Same module layout as before:
+#   common      shared logic (was the KMP `common` module)
+#   db          the People table (was the KMP `db` module, SQLDelight)
+#   ffi         exports `common` to other languages (was the KMP `ios-export` module, which
+#               exported `common` to Swift; here it builds the one native library that Swift,
+#               Kotlin and C# load)
+#   desktop     desktop app (was `compose-desktop`)
+#   web         wasm bindings for the web app (was `compose-web`)
+[workspace]
+resolver = "3"
+members = ["common", "db", "desktop", "ffi", "web"]
+
+[workspace.dependencies]
+uniffi = { version = "=0.32.2" }
+rusqlite = { version = "0.43.0" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+async-trait = "0.1.92"
+futures = "0.3"
+tokio = { version = "1.54.1", default-features = false }
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
