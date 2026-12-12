@@ -15,3 +15,12 @@ dependencies {
     api(projects.commonKotlin)
     api(libs.jna)
 }
+
+dependencies {
+    testImplementation(kotlin("test"))
+    testImplementation(libs.kotlinx.coroutines.test)
+}
+
+tasks.test {
+    useJUnitPlatform()
+}
