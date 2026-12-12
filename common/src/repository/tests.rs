@@ -217,3 +217,58 @@ fn a_refresh_dropped_mid_flight_does_not_leave_the_list_refreshing() {
 
     wait_until("refreshing to clear", || matches!(last_state(&rec), Some(PersonListUiState::Success { refreshing: false, .. })));
 }
+
+/// Answers every request at once with the same body (no network, no delay).
+struct InstantHttp(Vec<u8>);
+
+#[async_trait::async_trait]
+impl HttpTransport for InstantHttp {
+    async fn send(&self, _request: HttpRequest) -> Result<HttpResponse, CoreError> {
+        Ok(HttpResponse { status: 200, headers: vec![], body: self.0.clone() })
+    }
+}
+
+/// Times `refresh()` and its parts in Rust alone, for comparison with the Kotlin benchmark
+/// (benchmark/AsyncBreakdownBenchmark.kt). Run on a device:
+/// `cargo test -p common --release -- --ignored refresh_timing --nocapture`.
+#[test]
+#[ignore]
+fn refresh_timing() {
+    let people: Vec<String> =
+        (1..=10).map(|i| format!(r#"{{"craft":"ISS","name":"Person {i}"}}"#)).collect();
+    let body = format!(r#"{{"message":"success","number":10,"people":[{}]}}"#, people.join(",")).into_bytes();
+    let core = PeopleInSpaceRepository::with_config(":memory:", Arc::new(InstantHttp(body)), config(60_000)).unwrap();
+    let rt = runtime::runtime();
+    rt.block_on(core.refresh());
+    assert_eq!(core.people().len(), 10);
+
+    let median = |mut samples: Vec<u128>| {
+        samples.sort_unstable();
+        samples[samples.len() / 2]
+    };
+    let time = |label: &str, f: &mut dyn FnMut()| {
+        for _ in 0..50 {
+            f();
+        }
+        let samples = (0..500)
+            .map(|_| {
+                let start = Instant::now();
+                f();
+                start.elapsed().as_nanos()
+            })
+            .collect();
+        println!("{label:28} median {:>9} ns", median(samples));
+    };
+    time("block_on(empty)", &mut || rt.block_on(async {}));
+    time("fetch_people (10)", &mut || {
+        rt.block_on(core.people_api.fetch_people()).unwrap();
+    });
+    time("run_blocking(no-op)", &mut || rt.block_on(runtime::run_blocking(|| ())));
+    time("db replace_all + select_all", &mut || {
+        let rows = core.db.lock().unwrap().select_all().unwrap();
+        let mut db = core.db.lock().unwrap();
+        db.replace_all(&rows).unwrap();
+        db.select_all().unwrap();
+    });
+    time("refresh (10)", &mut || rt.block_on(core.refresh()));
+}
