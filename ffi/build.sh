@@ -43,6 +43,7 @@ if want android; then
     -o common-android/src/main/jniLibs build --release -p ffi --lib
   rm -rf common-kotlin/src/main/kotlin/uniffi
   bindgen --language kotlin --out-dir common-kotlin/src/main/kotlin --no-format
+  python3 ffi/patch_kotlin_bindings.py common-kotlin/src/main/kotlin/uniffi/peopleinspace/peopleinspace.kt
 fi
 
 if want apple; then
