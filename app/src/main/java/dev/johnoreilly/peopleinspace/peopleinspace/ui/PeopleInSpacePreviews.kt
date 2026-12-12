@@ -18,7 +18,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import dev.johnoreilly.common.remote.Assignment
-import dev.johnoreilly.common.viewmodel.PersonListUiState
+import uniffi.peopleinspace.PersonListUiState
 import dev.johnoreilly.peopleinspace.persondetails.PersonBio
 import dev.johnoreilly.peopleinspace.persondetails.PersonDetailsTopAppBar
 import dev.johnoreilly.peopleinspace.persondetails.PersonImage

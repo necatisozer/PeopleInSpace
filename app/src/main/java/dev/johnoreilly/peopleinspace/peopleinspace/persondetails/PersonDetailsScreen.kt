@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import dev.johnoreilly.common.remote.Assignment
-import dev.johnoreilly.common.viewmodel.PersonListUiState
+import uniffi.peopleinspace.PersonListUiState
 import dev.johnoreilly.common.viewmodel.PersonListViewModel
 import org.koin.androidx.compose.koinViewModel
 

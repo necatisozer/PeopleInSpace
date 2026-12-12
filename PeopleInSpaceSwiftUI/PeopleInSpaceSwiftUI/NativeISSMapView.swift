@@ -1,31 +1,16 @@
 import SwiftUI
-import Common
 import MapKit
 
-struct NativeISSMapView : View {
-    var viewModel: viewmodel.ISSPositionViewModel
-    
-    var body: some View {
-        VStack {
-            Observing(viewModel.position) { issPosition in
-                let issCoordinatePosition = CLLocationCoordinate2D(latitude: issPosition.latitude, longitude: issPosition.longitude)
-                let regionBinding = Binding<MKCoordinateRegion>(
-                    get: {
-                        MKCoordinateRegion(center: issCoordinatePosition, span: MKCoordinateSpan(latitudeDelta: 150, longitudeDelta: 150))
-                    },
-                    set: { _ in }
-                )
+struct NativeISSMapView: View {
+    let position: IssPosition
 
-                Map(coordinateRegion: regionBinding, showsUserLocation: true,
-                    annotationItems: [ Location(coordinate: issCoordinatePosition) ]) { (location) -> MapPin in
-                    MapPin(coordinate: location.coordinate)
-                }
-            }
+    var body: some View {
+        let coordinate = CLLocationCoordinate2D(latitude: position.latitude, longitude: position.longitude)
+        Map(position: .constant(.region(MKCoordinateRegion(
+            center: coordinate,
+            span: MKCoordinateSpan(latitudeDelta: 150, longitudeDelta: 150)
+        )))) {
+            Marker("ISS", coordinate: coordinate)
         }
     }
-}
-
-struct Location: Identifiable {
-    let id = UUID()
-    let coordinate: CLLocationCoordinate2D
 }

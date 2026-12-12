@@ -4,20 +4,20 @@ import dev.johnoreilly.common.remote.Assignment
 import dev.johnoreilly.common.remote.IssPosition
 import dev.johnoreilly.common.remote.OrbitPoint
 import dev.johnoreilly.common.repository.PeopleInSpaceRepositoryInterface
+import uniffi.peopleinspace.PersonListUiState
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
 
 class PeopleInSpaceRepositoryFake: PeopleInSpaceRepositoryInterface {
-    override val initialSyncCompleted: StateFlow<Boolean> = MutableStateFlow(true)
-    override val peopleSyncLoading: StateFlow<Boolean> = MutableStateFlow(false)
-    override val peopleSyncError: StateFlow<Throwable?> = MutableStateFlow(null)
 
     val peopleList = listOf(Assignment("Apollo 11", "Neil Armstrong"),
         Assignment("Apollo 11", "Buzz Aldrin"))
 
     val issPosition = IssPosition(53.2743394, -9.0514163)
+
+    override fun personListUiState(): Flow<PersonListUiState> {
+        return flowOf(PersonListUiState.Success(peopleList))
+    }
 
     override fun fetchPeopleAsFlow(): Flow<List<Assignment>> {
         return flowOf(peopleList)

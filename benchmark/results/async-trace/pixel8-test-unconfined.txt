@@ -1,0 +1,26 @@
+12-12 15:59:25.959  8351  8363 I AsyncTrace: refreshes=2000 shapes=1
+12-12 15:59:25.964  8351  8363 I AsyncTrace: events per cpu: {0=582, 1=192, 2=674, 3=519, 4=10824, 5=7412, 6=1386, 7=22827, 8=1584}
+12-12 15:59:25.964  8351  8363 I AsyncTrace: total median=1437.4us p10=1229.2 p90=1687.6
+12-12 15:59:25.964  8351  8363 I AsyncTrace: shape x2000: 0 1 7 9 19 10 16 17 18 11 12 8 2 3 4 1 3 2 4 5 15 6 13
+12-12 15:59:25.965  8351  8363 I AsyncTrace:   call          -> poll>          median     22.7us  p90     37.9us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.966  8351  8363 I AsyncTrace:   poll>         -> transport>     median     97.4us  p90    133.3us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.967  8351  8363 I AsyncTrace:   transport>    -> launch-start   median     17.8us  p90     29.4us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.968  8351  8363 I AsyncTrace:   launch-start  -> req-lifted     median     31.0us  p90     52.5us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.969  8351  8363 I AsyncTrace:   req-lifted    -> send-done      median      3.7us  p90      5.2us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.970  8351  8363 I AsyncTrace:   send-done     -> resp-lowered   median     48.8us  p90     74.4us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.971  8351  8363 I AsyncTrace:   resp-lowered  -> status-new     median     31.8us  p90     56.6us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.971  8351  8363 I AsyncTrace:   status-new    -> result-new     median     44.6us  p90     67.1us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.972  8351  8363 I AsyncTrace:   result-new    -> written        median     14.6us  p90     21.4us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.973  8351  8363 I AsyncTrace:   written       -> result-cb<     median     27.5us  p90     38.4us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.974  8351  8363 I AsyncTrace:   result-cb<    -> transport<     median     20.8us  p90     30.2us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.975  8351  8363 I AsyncTrace:   transport<    -> poll<          median    205.6us  p90    268.8us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.976  8351  8363 I AsyncTrace:   poll<         -> wake-cb        median    557.5us  p90    674.1us   [caller -> uniffi-callback] c2:33%,c0:29%,c3:25%
+12-12 15:59:25.976  8351  8363 I AsyncTrace:   wake-cb       -> resumed        median    177.6us  p90    217.9us   [uniffi-callback -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.977  8351  8363 I AsyncTrace:   resumed       -> poll>          median      7.1us  p90      9.6us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.978  8351  8363 I AsyncTrace:   poll>         -> wake-cb        median     58.9us  p90     77.6us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.979  8351  8363 I AsyncTrace:   wake-cb       -> poll<          median     10.9us  p90     14.4us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.979  8351  8363 I AsyncTrace:   poll<         -> resumed        median      3.2us  p90      4.4us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.980  8351  8363 I AsyncTrace:   resumed       -> complete       median      6.9us  p90      9.0us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.981  8351  8363 I AsyncTrace:   complete      -> lifted         median      1.6us  p90      2.3us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.981  8351  8363 I AsyncTrace:   lifted        -> freed          median      3.5us  p90      4.7us   [caller -> caller] c7:51%,c4:24%,c5:16%
+12-12 15:59:25.982  8351  8363 I AsyncTrace:   freed         -> return         median      9.8us  p90     13.0us   [caller -> caller] c7:51%,c4:24%,c5:16%

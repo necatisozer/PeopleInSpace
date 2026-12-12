@@ -11,7 +11,7 @@ dependencies {
     implementation(libs.koin.core)
     implementation(libs.ktor.server.cio)
     implementation(libs.ktor.server.sse)
-    implementation(projects.common)
+    implementation(projects.commonJvm)
 }
 
 java {

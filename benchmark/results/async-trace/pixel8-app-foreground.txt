@@ -1,0 +1,29 @@
+refreshes=2000 total median=3006.2us p10=2046.1 p90=3504.0
+events per cpu: {0: 8894, 1: 5300, 2: 8265, 3: 4238, 4: 5232, 5: 5008, 6: 6686, 7: 10306, 8: 71}
+shape x1371: 0 1 7 8 2 9 19 10 16 17 18 11 3 12 4 1 2 3 4 1 3 2 4 5 15 6 13
+  call          -> poll>         median    67.8us p90   101.9us  [caller -> caller] cores={'M': 1300, 'L': 70, 'B': 1}
+  poll>         -> transport>    median   189.5us p90   250.1us  [caller -> caller] cores={'M': 1300, 'L': 70, 'B': 1}
+  transport>    -> transport<    median   120.1us p90   158.5us  [caller -> caller] cores={'M': 1300, 'L': 70, 'B': 1}
+  transport<    -> poll<         median    42.2us p90    53.8us  [caller -> caller] cores={'M': 1300, 'L': 70, 'B': 1}
+  poll<         -> launch-start  median    44.1us p90    70.8us  [caller -> DefaultDispatcher-wo] cores={'M': 85, 'L': 1285, 'B': 1}
+  launch-start  -> req-lifted    median   165.9us p90   215.9us  [DefaultDispatcher-wo -> DefaultDispatcher-wo] cores={'M': 86, 'L': 1284, 'B': 1}
+  req-lifted    -> send-done     median    12.6us p90    15.7us  [DefaultDispatcher-wo -> DefaultDispatcher-wo] cores={'M': 86, 'L': 1284, 'B': 1}
+  send-done     -> resp-lowered  median   246.5us p90   310.3us  [DefaultDispatcher-wo -> DefaultDispatcher-wo] cores={'M': 87, 'L': 1283, 'B': 1}
+  resp-lowered  -> status-new    median   129.9us p90   183.2us  [DefaultDispatcher-wo -> DefaultDispatcher-wo] cores={'M': 88, 'L': 1282, 'B': 1}
+  status-new    -> result-new    median   187.6us p90   253.1us  [DefaultDispatcher-wo -> DefaultDispatcher-wo] cores={'M': 90, 'L': 1280, 'B': 1}
+  result-new    -> written       median    73.2us p90    91.6us  [DefaultDispatcher-wo -> DefaultDispatcher-wo] cores={'M': 90, 'L': 1280, 'B': 1}
+  written       -> wake-cb       median   130.6us p90   162.9us  [DefaultDispatcher-wo -> DefaultDispatcher-wo] cores={'M': 90, 'L': 1280, 'B': 1}
+  wake-cb       -> result-cb<    median   152.7us p90   185.1us  [DefaultDispatcher-wo -> DefaultDispatcher-wo] cores={'M': 90, 'L': 1280, 'B': 1}
+  result-cb<    -> resumed       median    43.9us p90    59.5us  [DefaultDispatcher-wo -> caller] cores={'M': 1286, 'L': 82, 'B': 3}
+  resumed       -> poll>         median    12.2us p90    18.7us  [caller -> caller] cores={'M': 1286, 'L': 82, 'B': 3}
+  poll>         -> poll<         median   437.0us p90   511.6us  [caller -> caller] cores={'M': 1287, 'L': 81, 'B': 3}
+  poll<         -> wake-cb       median   540.2us p90   684.7us  [caller -> uniffi-callback] cores={'L': 1293, 'M': 72, 'B': 6}
+  wake-cb       -> resumed       median   210.3us p90   249.6us  [uniffi-callback -> caller] cores={'M': 1284, 'L': 85, 'B': 2}
+  resumed       -> poll>         median    10.3us p90    16.1us  [caller -> caller] cores={'M': 1284, 'L': 85, 'B': 2}
+  poll>         -> wake-cb       median    98.8us p90   122.8us  [caller -> caller] cores={'M': 1284, 'L': 85, 'B': 2}
+  wake-cb       -> poll<         median    19.9us p90    25.5us  [caller -> caller] cores={'M': 1285, 'L': 84, 'B': 2}
+  poll<         -> resumed       median     8.0us p90    10.5us  [caller -> caller] cores={'M': 1285, 'L': 84, 'B': 2}
+  resumed       -> complete      median    16.4us p90    20.5us  [caller -> caller] cores={'M': 1285, 'L': 84, 'B': 2}
+  complete      -> lifted        median     4.5us p90     5.6us  [caller -> caller] cores={'M': 1285, 'L': 84, 'B': 2}
+  lifted        -> freed         median     8.4us p90     9.8us  [caller -> caller] cores={'M': 1285, 'L': 84, 'B': 2}
+  freed         -> return        median    30.1us p90    36.3us  [caller -> caller] cores={'M': 1285, 'L': 84, 'B': 2}

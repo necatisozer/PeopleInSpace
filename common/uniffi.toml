@@ -1,0 +1,9 @@
+[bindings.kotlin]
+package_name = "uniffi.peopleinspace"
+
+[bindings.swift]
+module_name = "PeopleInSpaceCore"
+ffi_module_name = "PeopleInSpaceCoreFFI"
+
+[bindings.csharp]
+namespace = "PeopleInSpace.Core"
